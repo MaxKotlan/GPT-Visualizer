@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>GPT History Visualizer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <header class="hero">
+        <div class="hero-badge">Local-only 3D analyzer</div>
+        <h1>GPT History Visualizer</h1>
+        <p>
+          Drop your <span class="highlight">conversations.json</span> and watch words rise
+          through time. Everything stays in your browser.
+        </p>
+      </header>
+
+      <section class="controls panel">
+        <div class="control-row">
+          <label class="file-pill">
+            Upload JSON
+            <input id="file-input" type="file" accept=".json" />
+          </label>
+          <button id="load-sample" class="ghost">Load sample</button>
+        </div>
+
+        <div class="control-grid">
+          <label>
+            <span>Top words</span>
+            <input id="top-n" type="range" min="10" max="200" value="40" step="10" />
+            <strong id="top-n-value">40</strong>
+          </label>
+          <label>
+            <span>Bucket</span>
+            <select id="bucket">
+              <option value="day">Day</option>
+              <option value="week" selected>Week</option>
+              <option value="month">Month</option>
+            </select>
+          </label>
+          <label>
+            <span>Roles</span>
+            <select id="role-filter">
+              <option value="all">All</option>
+              <option value="user" selected>User only</option>
+              <option value="assistant">Assistant only</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="stats" id="stats">
+          Upload a file to unlock the skyline.
+        </div>
+      </section>
+
+      <section id="scene-wrap" class="panel">
+        <canvas id="three-canvas"></canvas>
+        <div id="hud">
+          <div class="axis-label axis-word">Words</div>
+          <div class="axis-label axis-time">Time</div>
+          <div class="axis-ends axis-words">
+            <span id="word-start" class="axis-end">Rank 1</span>
+            <span id="word-end" class="axis-end">Rank N</span>
+          </div>
+          <div class="axis-ends axis-times">
+            <span id="time-start" class="axis-end">Oldest</span>
+            <span id="time-end" class="axis-end">Newest</span>
+          </div>
+          <div class="legend">
+            <span class="legend-chip">Word axis</span>
+            <span class="legend-chip">Time axis</span>
+          </div>
+          <div class="color-legend">
+            <span>Color = dominance in that time slice (contrast boosted)</span>
+            <div class="gradient"></div>
+            <div class="legend-labels">
+              <span>Low</span>
+              <span>High</span>
+            </div>
+          </div>
+          <div id="tooltip" class="tooltip hidden"></div>
+        </div>
+      </section>
+
+      <section class="inspector panel">
+        <div class="inspector-grid">
+          <div class="inspector-block">
+            <h2>Word axis (left to right)</h2>
+            <div id="word-axis" class="axis-list">Upload data to see word order.</div>
+          </div>
+          <div class="inspector-block">
+            <h2>Time axis (back to front)</h2>
+            <div id="time-axis" class="axis-list">Upload data to see time buckets.</div>
+          </div>
+        </div>
+        <div class="inspector-block">
+          <h2>Top words</h2>
+          <div id="word-list" class="word-list">Upload data to see the top words.</div>
+        </div>
+      </section>
+
+      <footer class="footer">
+        Word axis is sorted by total frequency (left to right). Time axis runs from oldest (back) to newest (front).
+      </footer>
+    </div>
+
+    <script type="module" src="app.js"></script>
+  </body>
+</html>
