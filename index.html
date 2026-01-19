@@ -64,8 +64,8 @@
       <section id="scene-wrap" class="panel">
         <canvas id="three-canvas"></canvas>
         <div id="hud">
-          <div class="axis-label axis-word">Words</div>
-          <div class="axis-label axis-time">Time</div>
+          <div class="axis-label axis-word">Words (back to front)</div>
+          <div class="axis-label axis-time">Time (left to right)</div>
           <div class="axis-ends axis-words">
             <span id="word-start" class="axis-end">Rank 1</span>
             <span id="word-end" class="axis-end">Rank N</span>
@@ -77,6 +77,9 @@
           <div class="legend">
             <span class="legend-chip">Word axis</span>
             <span class="legend-chip">Time axis</span>
+          </div>
+          <div class="hint-pill">
+            Word popularity = how often a word appears overall. Time period = when it appears.
           </div>
           <div class="color-legend">
             <span>Color = dominance in that time slice (contrast boosted)</span>
@@ -93,11 +96,11 @@
       <section class="inspector panel">
         <div class="inspector-grid">
           <div class="inspector-block">
-            <h2>Word axis (left to right)</h2>
+            <h2>Word axis (back to front)</h2>
             <div id="word-axis" class="axis-list">Upload data to see word order.</div>
           </div>
           <div class="inspector-block">
-            <h2>Time axis (back to front)</h2>
+            <h2>Time axis (left to right)</h2>
             <div id="time-axis" class="axis-list">Upload data to see time buckets.</div>
           </div>
         </div>
@@ -108,7 +111,7 @@
       </section>
 
       <footer class="footer">
-        Word axis is sorted by total frequency (left to right). Time axis runs from oldest (back) to newest (front).
+        Word axis is sorted by total frequency (back to front). Time axis runs from oldest (left) to newest (right).
       </footer>
     </div>
 

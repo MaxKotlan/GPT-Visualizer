@@ -194,13 +194,17 @@ button.ghost {
 }
 
 .axis-word {
-  bottom: 16px;
-  left: 18px;
+  top: 50%;
+  right: 18px;
+  left: auto;
+  transform: translateY(-50%);
 }
 
 .axis-time {
-  top: 16px;
-  right: 18px;
+  bottom: 16px;
+  left: 18px;
+  top: auto;
+  right: auto;
 }
 
 .legend {
@@ -219,6 +223,19 @@ button.ghost {
   color: var(--muted);
 }
 
+.hint-pill {
+  position: absolute;
+  top: 78px;
+  left: 18px;
+  background: rgba(255, 255, 255, 0.82);
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(20, 30, 42, 0.12);
+  font-size: 0.78rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+
 .axis-ends {
   position: absolute;
   display: flex;
@@ -229,17 +246,17 @@ button.ghost {
 }
 
 .axis-words {
+  top: 120px;
+  right: 18px;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.axis-times {
   bottom: 18px;
   left: 140px;
   right: 18px;
   justify-content: space-between;
-}
-
-.axis-times {
-  top: 56px;
-  right: 18px;
-  flex-direction: column;
-  align-items: flex-end;
 }
 
 .axis-end {

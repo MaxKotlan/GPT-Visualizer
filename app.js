@@ -47,11 +47,13 @@ let targetHeights = [];
 let wordLabels = [];
 let timeLabels = [];
 let barDimensions = { width: 1, depth: 1 };
+let tooltipHideTimer = null;
 
 const scratchPosition = new THREE.Vector3();
 const scratchQuaternion = new THREE.Quaternion();
 const scratchScale = new THREE.Vector3();
 const scratchMatrix = new THREE.Matrix4();
+const TOOLTIP_HIDE_DELAY = 350;
 
 initScene();
 initUI();
@@ -91,6 +93,7 @@ function initScene() {
 
   canvas.addEventListener("pointermove", handlePointerMove);
   canvas.addEventListener("click", handlePointerClick);
+  canvas.addEventListener("pointerleave", scheduleTooltipHide);
   window.addEventListener("resize", handleResize);
 
   updateFloor(18, 18);
@@ -458,9 +461,9 @@ function updateScene(histogram) {
   const rows = histogram.times.length;
 
   const maxSpan = 24;
-  const spacingX = Math.max(0.7, Math.min(1.6, maxSpan / columns));
-  const spacingZ = Math.max(0.7, Math.min(1.6, maxSpan / rows));
-  barDimensions = { width: spacingX * 0.7, depth: spacingZ * 0.7 };
+  const spacingTime = Math.max(0.7, Math.min(1.6, maxSpan / rows));
+  const spacingWord = Math.max(0.7, Math.min(1.6, maxSpan / columns));
+  barDimensions = { width: spacingTime * 0.7, depth: spacingWord * 0.7 };
 
   wordLabels = histogram.words;
   timeLabels = histogram.times;
@@ -488,8 +491,8 @@ function updateScene(histogram) {
       const value = histogram.matrix[row][column];
       const height = value === 0 ? 0.01 : Math.max(0.2, (value / histogram.maxValue) * maxHeight);
 
-      const x = (column - (columns - 1) / 2) * spacingX;
-      const z = (row - (rows - 1) / 2) * spacingZ;
+      const x = (row - (rows - 1) / 2) * spacingTime;
+      const z = (column - (columns - 1) / 2) * spacingWord;
 
       basePositions[instanceId] = new THREE.Vector3(x, 0, z);
       targetHeights[instanceId] = height;
@@ -513,8 +516,8 @@ function updateScene(histogram) {
 
   scene.add(barGroup);
 
-  const width = columns * spacingX + 6;
-  const depth = rows * spacingZ + 6;
+  const width = rows * spacingTime + 6;
+  const depth = columns * spacingWord + 6;
   updateFloor(width, depth);
 
   resetCamera(width, depth);
@@ -645,8 +648,8 @@ function updateAxisLabels(histogram) {
     return;
   }
 
-  wordStart.textContent = `#1 ${histogram.words[0]}`;
-  wordEnd.textContent = `#${histogram.words.length} ${histogram.words.at(-1)}`;
+  wordStart.textContent = `Back: #1 ${histogram.words[0]}`;
+  wordEnd.textContent = `Front: #${histogram.words.length} ${histogram.words.at(-1)}`;
   timeStart.textContent = `Oldest: ${histogram.times[0]}`;
   timeEnd.textContent = `Newest: ${histogram.times.at(-1)}`;
 }
@@ -724,11 +727,15 @@ function handlePointerMove(event) {
     if (instanceId === undefined) {
       return;
     }
+    if (tooltipHideTimer) {
+      clearTimeout(tooltipHideTimer);
+      tooltipHideTimer = null;
+    }
     hoverInstance = instanceId;
     setColorHighlight(hoverInstance);
     showTooltip(instanceId, event.clientX - rect.left, event.clientY - rect.top);
   } else {
-    clearHover();
+    scheduleTooltipHide();
   }
 }
 
@@ -769,18 +776,41 @@ function clearHover() {
   }
 }
 
+function scheduleTooltipHide() {
+  if (pinnedInstance !== null) {
+    return;
+  }
+  if (tooltipHideTimer) {
+    clearTimeout(tooltipHideTimer);
+  }
+  tooltipHideTimer = setTimeout(() => {
+    if (pinnedInstance !== null) {
+      return;
+    }
+    if (hoverInstance !== null) {
+      setColorHighlight(null);
+    }
+    hoverInstance = null;
+    tooltip.classList.add("hidden");
+    tooltipHideTimer = null;
+  }, TOOLTIP_HIDE_DELAY);
+}
+
 function setColorHighlight(instanceId) {
   if (!barGroup) {
     return;
   }
 
-  if (colorHighlightInstance !== null && colorHighlightInstance !== instanceId) {
-    restoreColor(colorHighlightInstance);
-  }
-
   if (instanceId === null) {
+    if (colorHighlightInstance !== null) {
+      restoreColor(colorHighlightInstance);
+    }
     colorHighlightInstance = null;
     return;
+  }
+
+  if (colorHighlightInstance !== null && colorHighlightInstance !== instanceId) {
+    restoreColor(colorHighlightInstance);
   }
 
   const mesh = barMeshes[instanceId];
@@ -821,11 +851,16 @@ function showTooltip(instanceId, x, y, pinned = false) {
   const bucketTotal = state.histogram.bucketTotals?.[row] ?? 0;
   const ratio = bucketTotal > 0 ? value / bucketTotal : 0;
   const percent = (ratio * 100).toFixed(1);
+  const wordRank = column + 1;
+  const timeIndex = row + 1;
+  const totalWords = wordLabels.length;
+  const totalTimes = timeLabels.length;
 
   tooltip.innerHTML = `
-    <strong>${word}</strong> (word ${column + 1})<br />
-    <span>${time}</span><br />
-    <span>Count: ${value} (time ${row + 1})</span><br />
+    <strong>${word}</strong><br />
+    <span>Popularity across all time: #${wordRank} (${totalWords} words total)</span><br />
+    <span>This bar's time period: ${time} (${timeIndex}/${totalTimes})</span><br />
+    <span>Times this word appears in this period: ${value}</span><br />
     <span>Dominance in time slice: ${percent}%</span>
   `;
 
